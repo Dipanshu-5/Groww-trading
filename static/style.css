@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+  --ink: #17231e;
+  --muted: #718078;
+  --line: #dce5df;
+  --paper: #f5f8f5;
+  --white: #fff;
+  --green: #078355;
+  --green-dark: #075e3f;
+  --lime: #d8f374;
+  --red: #a63e36;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 92% 8%, #e8f2e9 0, transparent 34%), var(--paper); }
+.topbar { height: 66px; padding: 0 clamp(20px, 6vw, 88px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.82); }
+.brand, .connection, footer, .eyebrow, .currency, .panel-icon { font-family: 'DM Mono', monospace; letter-spacing: 0; }
+.brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-size: 11px; font-weight: 500; text-decoration: none; }
+.brand-mark { display: grid; width: 28px; height: 28px; place-items: center; background: var(--green); color: white; font: 700 16px 'DM Sans', sans-serif; }
+.connection { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
+.status-dot, .live-indicator { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+main { width: min(1050px, calc(100% - 40px)); margin: 0 auto; padding: 62px 0 54px; }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+.eyebrow { margin: 0 0 12px; color: var(--green); font-size: 10px; font-weight: 500; }
+h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); line-height: 1.05; font-weight: 600; }
+.intro-copy { margin: 13px 0 0; color: var(--muted); font-size: 14px; }
+.connect-button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 17px; color: white; background: var(--green-dark); text-decoration: none; font-size: 13px; font-weight: 600; transition: background .18s ease, transform .18s ease; }
+.connect-button:hover { background: var(--green); transform: translateY(-1px); }
+.connect-button span { font-size: 17px; }
+.notice { margin-top: 22px; padding: 13px 16px; border-left: 3px solid; font-size: 13px; }
+.error { border-color: var(--red); color: var(--red); background: #fff3f1; }
+.account-meta { display: flex; align-items: center; gap: 9px; margin: 24px 0 14px; color: var(--muted); font-size: 12px; }
+.account-meta strong { color: var(--ink); font-family: 'DM Mono', monospace; font-weight: 500; }
+.meta-divider { height: 15px; border-left: 1px solid var(--line); margin: 0 4px; }
+.data-grid { display: grid; grid-template-columns: 1fr 1.12fr; gap: 14px; }
+.panel { min-width: 0; padding: 24px; background: var(--white); border: 1px solid var(--line); animation: rise .35s ease both; }
+.funds-panel { animation-delay: .08s; }
+.panel-heading { display: flex; justify-content: space-between; align-items: start; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.panel-heading .eyebrow { margin-bottom: 6px; }
+h2 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600; }
+.panel-icon { display: grid; width: 34px; height: 34px; place-items: center; color: var(--green); background: #e8f4ec; font-size: 11px; }
+.currency { padding: 6px 8px; color: var(--green-dark); background: #e8f4ec; font-size: 10px; }
+.detail-list { margin: 8px 0 0; }
+.detail-list div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 12px 0; border-bottom: 1px solid #edf1ed; }
+.detail-list div:last-child { border-bottom: 0; }
+.detail-list dt { color: var(--muted); font-size: 12px; }
+.detail-list dd { margin: 0; max-width: 62%; overflow-wrap: anywhere; text-align: right; color: var(--ink); font-family: 'DM Mono', monospace; font-size: 11px; }
+.fund-highlight { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0 17px; }
+.fund-highlight span { color: var(--muted); font-size: 12px; }
+.fund-highlight strong { color: var(--green-dark); font-size: 29px; font-weight: 600; }
+.funds-list { margin-top: 0; }
+.footnote { margin: 16px 0 0; color: var(--muted); font-size: 11px; }
+.empty-state { min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 42px 20px; }
+.empty-mark { display: grid; width: 54px; height: 54px; place-items: center; margin-bottom: 18px; background: var(--lime); color: var(--green-dark); font-size: 23px; font-weight: 700; }
+.empty-state h2 { font-size: 19px; }
+.empty-state p { max-width: 390px; margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+footer { display: flex; justify-content: space-between; padding: 16px clamp(20px, 6vw, 88px); border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+@keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+  main { padding-top: 42px; }
+  .intro { align-items: start; flex-direction: column; }
+  .connect-button { align-self: stretch; justify-content: center; }
+  .data-grid { grid-template-columns: 1fr; }
+  .panel { padding: 20px; }
+  footer { gap: 12px; font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

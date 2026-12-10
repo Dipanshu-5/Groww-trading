@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Groww Account | Trading Desk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Trading desk home"><span class="brand-mark">G</span> PRIVATE TRADING DESK</a>
+    <span class="connection"><span class="status-dot"></span> LOCAL SESSION</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">GROWW / ACCOUNT OVERVIEW</p>
+        <h1>Account</h1>
+        <p class="intro-copy">Profile and available margin, retrieved directly from Groww.</p>
+      </div>
+      <a class="connect-button" href="{{ url_for('account') }}"><span aria-hidden="true">↗</span> Connect to Groww</a>
+    </section>
+
+    {% if error %}
+    <div class="notice error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if profile and funds %}
+    <div class="account-meta">
+      <span class="live-indicator"></span> Connected
+      <span class="meta-divider"></span>
+      Client code <strong>{{ profile.get('ucc', '—') }}</strong>
+    </div>
+    <section class="data-grid" aria-label="Groww account details">
+      <article class="panel profile-panel">
+        <div class="panel-heading"><div><p class="eyebrow">01 / IDENTITY</p><h2>Profile</h2></div><span class="panel-icon">ID</span></div>
+        <dl class="detail-list">
+          <div><dt>Vendor user ID</dt><dd>{{ profile.get('vendor_user_id', '—') }}</dd></div>
+          <div><dt>Client code</dt><dd>{{ profile.get('ucc', '—') }}</dd></div>
+          <div><dt>NSE access</dt><dd>{{ 'Enabled' if profile.get('nse_enabled') else 'Disabled' }}</dd></div>
+          <div><dt>BSE access</dt><dd>{{ 'Enabled' if profile.get('bse_enabled') else 'Disabled' }}</dd></div>
+          <div><dt>DDPI</dt><dd>{{ 'Enabled' if profile.get('ddpi_enabled') else 'Disabled' }}</dd></div>
+          <div><dt>Active segments</dt><dd>{{ profile.get('active_segments', [])|join(', ') or '—' }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="panel funds-panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / BUYING POWER</p><h2>Available funds</h2></div><span class="currency">INR</span></div>
+        <div class="fund-highlight">
+          <span>Clear cash</span>
+          <strong>₹{{ '%.2f'|format(funds.get('clear_cash', 0)|float) }}</strong>
+        </div>
+        {% set equity = funds.get('equity_margin_details', {}) %}
+        {% set fno = funds.get('fno_margin_details', {}) %}
+        <dl class="detail-list funds-list">
+          <div><dt>Net margin used</dt><dd>₹{{ '%.2f'|format(funds.get('net_margin_used', 0)|float) }}</dd></div>
+          <div><dt>Collateral available</dt><dd>₹{{ '%.2f'|format(funds.get('collateral_available', 0)|float) }}</dd></div>
+          <div><dt>CNC balance</dt><dd>₹{{ '%.2f'|format(equity.get('cnc_balance_available', 0)|float) }}</dd></div>
+          <div><dt>MIS balance</dt><dd>₹{{ '%.2f'|format(equity.get('mis_balance_available', 0)|float) }}</dd></div>
+          <div><dt>F&amp;O option buy</dt><dd>₹{{ '%.2f'|format(fno.get('option_buy_balance_available', 0)|float) }}</dd></div>
+          <div><dt>Brokerage &amp; charges</dt><dd>₹{{ '%.2f'|format(funds.get('brokerage_and_charges', 0)|float) }}</dd></div>
+        </dl>
+      </article>
+    </section>
+    <p class="footnote">Data is fetched when you connect. This dashboard is read-only and does not place or modify orders.</p>
+    {% else %}
+    <section class="empty-state">
+      <div class="empty-mark">G.</div>
+      <h2>Ready when you are</h2>
+      <p>Configure your Groww TOTP credentials locally, then connect to load your account details.</p>
+    </section>
+    {% endif %}
+  </main>
+  <footer><span>GROWW TRADING API</span><span>127.0.0.1 · READ ONLY</span></footer>
+</body>
+</html>
