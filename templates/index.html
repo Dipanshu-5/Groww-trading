@@ -1,77 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Groww Account | Trading Desk</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit / NIFTY EMA Lab</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Trading desk home"><span class="brand-mark">G</span> PRIVATE TRADING DESK</a>
-    <span class="connection"><span class="status-dot"></span> LOCAL SESSION</span>
-  </header>
-
-  <main>
-    <section class="intro">
-      <div>
-        <p class="eyebrow">GROWW / ACCOUNT OVERVIEW</p>
-        <h1>Account</h1>
-        <p class="intro-copy">Profile and available margin, retrieved directly from Groww.</p>
-      </div>
-      <a class="connect-button" href="{{ url_for('account') }}"><span aria-hidden="true">↗</span> Connect to Groww</a>
+  <aside class="sidebar">
+    <div class="logo"><span>O</span><div>ORBIT<small>STRATEGY LAB</small></div></div>
+    <nav><a class="active" href="/"><span>◈</span> Backtest &amp; audit</a><a href="#live"><span>◉</span> Live runner</a><a href="#account"><span>◫</span> Account &amp; data</a></nav>
+    <div class="side-status"><span class="dot amber"></span><div><b>DATA PREVIEW</b><small>Sync required for live data</small></div></div>
+    <div class="side-bottom"><button id="theme-toggle" class="icon-btn" title="Toggle light theme">◐</button><span>LOCAL / PAPER FIRST</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">NIFTY 50 / OPTION BUYING</p><h1>EMA crossover lab</h1></div><div class="top-actions"><span class="market-pill"><i></i> MARKET CLOSED</span><button class="outline-btn" id="sync-btn">↻ Sync data</button></div></header>
+    <section class="controls">
+      <label>TIMEFRAME<select id="timeframe"><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
+      <label>EXECUTION<select id="mode"><option value="all">Compare modes</option><option value="signal_close">Signal close</option><option value="next_open">Next open</option></select></label>
+      <label>OUTCOME<select id="outcome"><option value="all">All outcomes</option><option value="winners">Winners</option><option value="losers">Losers</option></select></label>
+      <label>ENTRY FROM<select><option>09:30</option><option>10:00</option><option>10:30</option></select></label>
+      <label>CUT OFF<select><option>14:30</option><option>14:00</option><option>13:30</option><option>13:00</option><option>12:30</option><option>12:00</option><option>11:30</option></select></label>
+      <button class="run-btn" id="run-btn">Run backtest <span>↗</span></button>
     </section>
-
-    {% if error %}
-    <div class="notice error" role="alert">{{ error }}</div>
-    {% endif %}
-
-    {% if profile and funds %}
-    <div class="account-meta">
-      <span class="live-indicator"></span> Connected
-      <span class="meta-divider"></span>
-      Client code <strong>{{ profile.get('ucc', '—') }}</strong>
-    </div>
-    <section class="data-grid" aria-label="Groww account details">
-      <article class="panel profile-panel">
-        <div class="panel-heading"><div><p class="eyebrow">01 / IDENTITY</p><h2>Profile</h2></div><span class="panel-icon">ID</span></div>
-        <dl class="detail-list">
-          <div><dt>Vendor user ID</dt><dd>{{ profile.get('vendor_user_id', '—') }}</dd></div>
-          <div><dt>Client code</dt><dd>{{ profile.get('ucc', '—') }}</dd></div>
-          <div><dt>NSE access</dt><dd>{{ 'Enabled' if profile.get('nse_enabled') else 'Disabled' }}</dd></div>
-          <div><dt>BSE access</dt><dd>{{ 'Enabled' if profile.get('bse_enabled') else 'Disabled' }}</dd></div>
-          <div><dt>DDPI</dt><dd>{{ 'Enabled' if profile.get('ddpi_enabled') else 'Disabled' }}</dd></div>
-          <div><dt>Active segments</dt><dd>{{ profile.get('active_segments', [])|join(', ') or '—' }}</dd></div>
-        </dl>
-      </article>
-
-      <article class="panel funds-panel">
-        <div class="panel-heading"><div><p class="eyebrow">02 / BUYING POWER</p><h2>Available funds</h2></div><span class="currency">INR</span></div>
-        <div class="fund-highlight">
-          <span>Clear cash</span>
-          <strong>₹{{ '%.2f'|format(funds.get('clear_cash', 0)|float) }}</strong>
-        </div>
-        {% set equity = funds.get('equity_margin_details', {}) %}
-        {% set fno = funds.get('fno_margin_details', {}) %}
-        <dl class="detail-list funds-list">
-          <div><dt>Net margin used</dt><dd>₹{{ '%.2f'|format(funds.get('net_margin_used', 0)|float) }}</dd></div>
-          <div><dt>Collateral available</dt><dd>₹{{ '%.2f'|format(funds.get('collateral_available', 0)|float) }}</dd></div>
-          <div><dt>CNC balance</dt><dd>₹{{ '%.2f'|format(equity.get('cnc_balance_available', 0)|float) }}</dd></div>
-          <div><dt>MIS balance</dt><dd>₹{{ '%.2f'|format(equity.get('mis_balance_available', 0)|float) }}</dd></div>
-          <div><dt>F&amp;O option buy</dt><dd>₹{{ '%.2f'|format(fno.get('option_buy_balance_available', 0)|float) }}</dd></div>
-          <div><dt>Brokerage &amp; charges</dt><dd>₹{{ '%.2f'|format(funds.get('brokerage_and_charges', 0)|float) }}</dd></div>
-        </dl>
-      </article>
+    {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+    <div class="notice preview"><span>●</span> Preview dataset loaded. Sync Groww 1-minute candles to run against historical market data.</div>
+    <section class="kpis" id="kpis"></section>
+    <section class="workspace">
+      <div class="trade-panel"><div class="section-head"><div><p class="eyebrow">TRADE LEDGER</p><h2>Simulated trades</h2></div><span class="count" id="trade-count">—</span></div><div class="trade-list" id="trade-list"></div></div>
+      <div class="audit-panel"><div class="audit-head"><div><p class="eyebrow">SELECTED TRADE / <span id="trade-index">01</span></p><h2 id="trade-title">Select a trade</h2></div><div class="nav-buttons"><button id="prev" title="Previous trade">↑</button><button id="next" title="Next trade">↓</button></div></div><div class="meta-strip" id="meta-strip"></div><div class="chart-wrap"><div id="chart"></div><div class="chart-empty" id="chart-empty">Loading audit chart…</div></div><div class="audit-bottom"><div><p class="eyebrow">EXECUTION LEDGER</p><div class="cost-grid" id="cost-grid"></div></div><div class="rules-card"><p class="eyebrow">RULES IN FORCE</p><div><span>EMA</span><b>9 / 21</b></div><div><span>LOT</span><b>65</b></div><div><span>SLIPPAGE</span><b>0.5% + ₹0.10</b></div><div><span>SQUARE OFF</span><b>15:00 IST</b></div></div></div></div>
     </section>
-    <p class="footnote">Data is fetched when you connect. This dashboard is read-only and does not place or modify orders.</p>
-    {% else %}
-    <section class="empty-state">
-      <div class="empty-mark">G.</div>
-      <h2>Ready when you are</h2>
-      <p>Configure your Groww TOTP credentials locally, then connect to load your account details.</p>
-    </section>
-    {% endif %}
+    <section class="live-card" id="live"><div><p class="eyebrow">LIVE STRATEGY RUNNER</p><h2>Paper mode is ready. Live mode is locked.</h2><p>Signals can be monitored during market hours. Broker order placement remains disabled until execution safeguards are configured.</p></div><div class="live-actions"><span class="paper-badge">● PAPER ACTIVE</span><button class="outline-btn" id="arm-btn">Arm live trading</button></div></section>
+    <footer><span>ORBIT / NIFTY EMA LAB</span><span>DATA STORED LOCALLY · READ ONLY PREVIEW</span></footer>
   </main>
-  <footer><span>GROWW TRADING API</span><span>127.0.0.1 · READ ONLY</span></footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

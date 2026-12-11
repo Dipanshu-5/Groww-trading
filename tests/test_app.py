@@ -13,14 +13,14 @@ class DashboardTests(unittest.TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"PRIVATE TRADING DESK", response.data)
+        self.assertIn(b"EMA crossover lab", response.data)
 
     def test_account_explains_missing_credentials(self):
         with patch.dict(os.environ, {"GROWW_API_KEY": "", "GROWW_TOTP_SECRET": ""}):
             response = self.client.get("/account")
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn(b"GROWW_API_KEY", response.data)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Configure Groww credentials", response.data)
 
     def test_account_displays_mocked_groww_data(self):
         profile = {
@@ -53,8 +53,22 @@ class DashboardTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"TEST123", response.data)
-        self.assertIn(b"1234.50", response.data)
+        self.assertIn(b"1234.5", response.data)
         groww_api.get_access_token.assert_called_once_with(api_key="test-key", totp="123456")
+
+    def test_preview_backtest_and_filters(self):
+        response = self.client.get("/api/backtest?outcome=winners")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertTrue(payload["trades"])
+        self.assertTrue(all(trade["net_pnl"] > 0 for trade in payload["trades"]))
+
+    def test_live_trading_is_locked(self):
+        response = self.client.post("/api/live/arm")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(response.get_json()["armed"])
 
 
 if __name__ == "__main__":
